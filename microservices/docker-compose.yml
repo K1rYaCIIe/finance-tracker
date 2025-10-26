@@ -1,22 +1,39 @@
 version: '3.8'
 
 services:
+  nginx:
+    build: ./nginx
+    ports:
+      - "8080:80"
+    depends_on:
+      - budget-service
+      - notification-service
+    networks:
+      - microservices-network
+
   budget-service:
     build: ./budget-service
-    ports:
-      - "8000:8000"
-    container_name: budget_service
-    restart: unless-stopped
+    expose:
+      - "8000"
+    networks:
+      - microservices-network
+    deploy:
+      replicas: 2
 
   notification-service:
     build: ./notification-service
-    ports:
-      - "8001:8001"
-    container_name: notification_service
-    restart: unless-stopped
+    expose:
+      - "8001"
+    networks:
+      - microservices-network
+    deploy:
+      replicas: 2
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    container_name: redis_cache
+    networks:
+      - microservices-network
+
+networks:
+  microservices-network:
+    driver: bridge
